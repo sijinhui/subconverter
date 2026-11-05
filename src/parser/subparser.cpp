@@ -1891,6 +1891,8 @@ void explodeStdHysteria2(std::string hysteria2, Proxy &node) {
     obfsPassword = urlDecode(getUrlArg(addition, "obfs-password"));
     host = urlDecode(getUrlArg(addition, "sni"));
     ports = getUrlArg(addition, "ports");
+    if (ports.empty())
+        ports = getUrlArg(addition, "mport");
     fingerprint = urlDecode(getUrlArg(addition, "pinSHA256"));
     if (remarks.empty())
         remarks = add + ":" + port;
