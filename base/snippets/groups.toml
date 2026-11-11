@@ -3,11 +3,11 @@ name = "🔰 节点选择"
 type = "select"
 rule = [
     "[]♻️ 自动选择",
-    "[]💾 mitce",
+#    "[]💾 mitce",
 #    "[]服务器用灾备",
 #    "^(?!.*(备用1)).*",
-    "^(?!.*(mitce)).*",
-#    ".*"
+#    "^(?!.*(mitce)).*",   # 恢复 mitce 分组时用这一行替换下面的 ".*"
+    ".*"
 ]
 # "^(?!.*【备用】).*"
 
@@ -15,8 +15,9 @@ rule = [
 name = "♻️ 自动选择"
 type = "url-test"
 rule = [
-    "[]💾 mitce",
-    "^(?!.*(self|mitce)).*",
+#    "[]💾 mitce",
+#    "^(?!.*(self|mitce)).*",   # 恢复 mitce 分组时用这一行替换下面的规则
+    "^(?!.*(self)).*",
 ]
 url = "http://www.google-analytics.com/generate_204"
 interval = 120
@@ -24,15 +25,16 @@ lazy = false
 tolerance = 150
 
 
-[[custom_groups]]
-name = "💾 mitce"
-#type = "select"
-type = "url-test"
-rule = ["【mitce.*"]
-url = "http://www.google-analytics.com/generate_204"
-interval = 120
-lazy = false
-tolerance = 150
+# mitce 分组已停用。恢复时取消下面的注释，并按上面两个分组里的注释改回 rule
+#[[custom_groups]]
+#name = "💾 mitce"
+##type = "select"
+#type = "url-test"
+#rule = ["【mitce.*"]
+#url = "http://www.google-analytics.com/generate_204"
+#interval = 120
+#lazy = false
+#tolerance = 150
 
 #[[custom_groups]]
 #name = "💾 备用1"
