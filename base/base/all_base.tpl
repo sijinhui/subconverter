@@ -46,33 +46,34 @@ dns:
   nameserver:
     - "https://1.1.1.1/dns-query#🔰 节点选择"
     - "https://8.8.8.8/dns-query#🔰 节点选择"
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter:
-    - '*.lan'
-    - '*.local'
-    - '*.arpa'
-    - 'time.*.com'
-    - 'ntp.*.com'
-    - 'time.*.com'
-    - '+.market.xiaomi.com'
-    - localhost.ptlogin2.qq.com
-    - '*.msftncsi.com'
-    - www.msftconnecttest.com
-  enhanced-mode: fake-ip
-  fake-ip-filter-mode: blacklist
-  fake-ip-range6: fdfe:dcba:9876::1/64
-  fallback-filter:
-    domain:
-    - +.google.com
-    - +.facebook.com
-    - +.youtube.com
-    geoip: true
-    geoip-code: CN
-    ipcidr:
-    - 240.0.0.0/4
-    - 0.0.0.0/32
+  # redir-host：返回真实 IP，由 Clash 记录 IP→域名映射供域名规则使用；不再有假 IP，兼容性最好
+  # 应用绕过 Clash DNS（系统 DNS、DoH、硬编码 IP）时，靠下面的 sniffer 还原域名
+  enhanced-mode: redir-host
   listen: :53
   use-hosts: true
+# redir-host 依赖 DNS 请求先到 Clash 才能记录域名，TUN 必须劫持所有 53 端口 DNS（含 IPv6）
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  # 严格路由：强制所有流量进 TUN，避免系统把部分流量（含 IPv6、QUIC/UDP）绕过 TUN
+  strict-route: true
+  # 这些网段在系统路由层直接排除，不进 TUN
+  route-exclude-address:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 100.64.0.0/10
+    - 169.254.0.0/16
+    - 224.0.0.0/4
+    - fe80::/10
+    - fc00::/7
+    - ff00::/8
 # 系统 DNS 为 IPv6 链路本地地址（如手机热点下发的 fe80::）时，TUN 劫持不到，应用拿到污染 IP 直连 TUN
 # 嗅探 TLS/HTTP/QUIC 还原域名并覆盖目标，按域名匹配规则、交给节点解析
 sniffer:
@@ -86,8 +87,13 @@ sniffer:
       ports: [443, 8443]
     QUIC:
       ports: [443, 8443]
+  # 部分应用校验 SNI 与连接目标，覆盖目标会导致失败，这类域名跳过嗅探
   skip-domain:
     - "+.push.apple.com"
+    - "Mijia Cloud"
+    - "dlg.io.mi.com"
+    - "+.oray.com"
+    - "+.sunlogin.net"
 {% endif %}
 {% if local.clash.new_field_name == "true" %}
 proxies: ~
