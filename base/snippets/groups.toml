@@ -1,4 +1,9 @@
 [[custom_groups]]
+name = "ℹ️ self-节点为自建节点IP相对干净;-direct为出口直连;-proxy为家宽代理IP最干净适合用AI/tiktok等"
+type = "select"
+rule = ["[]REJECT"]
+
+[[custom_groups]]
 name = "🔰 节点选择"
 type = "select"
 rule = [
