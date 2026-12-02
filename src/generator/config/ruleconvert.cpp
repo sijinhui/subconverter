@@ -1,5 +1,7 @@
 #include <string>
+#include <unordered_set>
 
+#include "server/socket.h"
 #include "handler/settings.h"
 #include "utils/logger.h"
 #include "utils/network.h"
@@ -18,6 +20,44 @@ string_array SurgeRuleTypes = {basic_types, "IP-CIDR6", "USER-AGENT", "URL-REGEX
 string_array QuanXRuleTypes = {basic_types, "USER-AGENT", "HOST", "HOST-SUFFIX", "HOST-KEYWORD"};
 string_array SurfRuleTypes = {basic_types, "IP-CIDR6", "PROCESS-NAME", "IN-PORT", "DEST-PORT", "SRC-IP"};
 string_array SingBoxRuleTypes = {basic_types, "IP-VERSION", "INBOUND", "PROTOCOL", "NETWORK", "GEOSITE", "SRC-GEOIP", "DOMAIN-REGEX", "PROCESS-NAME", "PROCESS-PATH", "PACKAGE-NAME", "PORT", "PORT-RANGE", "SRC-PORT", "SRC-PORT-RANGE", "USER", "USER-ID"};
+
+string_array clashNodeDirectRules(const YAML::Node &proxies)
+{
+    string_array rules;
+    std::unordered_set<std::string> seen;
+    for (const auto &proxy : proxies)
+    {
+        std::string host = toLower(safe_as<std::string>(proxy["server"]));
+        if (host.find('\0') != std::string::npos)
+            continue;
+        if (host.size() > 2 && host.front() == '[' && host.back() == ']')
+            host = host.substr(1, host.size() - 2);
+
+        in_addr ipv4;
+        in6_addr ipv6;
+        std::string rule;
+        if (inet_pton(AF_INET, host.c_str(), &ipv4) == 1)
+            rule = "IP-CIDR," + host + "/32,DIRECT,no-resolve";
+        else if (inet_pton(AF_INET6, host.c_str(), &ipv6) == 1)
+        {
+            char address[INET6_ADDRSTRLEN];
+            if (!inet_ntop(AF_INET6, &ipv6, address, sizeof(address)))
+                continue;
+            rule = "IP-CIDR6," + std::string(address) + "/128,DIRECT,no-resolve";
+        }
+        else
+        {
+            if (!host.empty() && host.back() == '.')
+                host.pop_back();
+            if (host.empty() || host.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789.-_") != std::string::npos)
+                continue;
+            rule = "DOMAIN," + host + ",DIRECT";
+        }
+        if (seen.insert(rule).second)
+            rules.push_back(std::move(rule));
+    }
+    return rules;
+}
 
 std::string convertRuleset(const std::string &content, int type)
 {

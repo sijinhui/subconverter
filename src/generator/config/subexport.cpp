@@ -894,12 +894,20 @@ std::string proxyToClash(std::vector<Proxy> &nodes, const std::string &base_conf
     if (ext.nodelist)
         return formatterShortId(YAML::Dump(yamlnode));
 
-    /*
-    if(ext.enable_rule_generator)
-        rulesetToClash(yamlnode, ruleset_content_array, ext.overwrite_original_rules, ext.clash_new_field_name);
-
-    return YAML::Dump(yamlnode);
-    */
+    bool overwrite_rules = ext.overwrite_original_rules;
+    if (ext.clash_node_direct && !ext.clash_script) {
+        const auto direct_rules = clashNodeDirectRules(yamlnode[ext.clash_new_field_name ? "proxies" : "Proxy"]);
+        if (!direct_rules.empty()) {
+            const char *field = ext.clash_new_field_name ? "rules" : "Rule";
+            YAML::Node rules(direct_rules);
+            if (!ext.enable_rule_generator || !overwrite_rules)
+                for (const YAML::Node &rule : yamlnode[field])
+                    rules.push_back(rule);
+            yamlnode[field] = rules;
+            // The original template rules have been handled. Keep this prefix in both renderers.
+            overwrite_rules = false;
+        }
+    }
     if (!ext.enable_rule_generator)
         return formatterShortId(YAML::Dump(yamlnode));
 
@@ -912,11 +920,11 @@ std::string proxyToClash(std::vector<Proxy> &nodes, const std::string &base_conf
         }
 
         renderClashScript(yamlnode, ruleset_content_array, ext.managed_config_prefix, ext.clash_script,
-                          ext.overwrite_original_rules, ext.clash_classical_ruleset);
+                          overwrite_rules, ext.clash_classical_ruleset);
         return formatterShortId(YAML::Dump(yamlnode));
     }
 
-    std::string output_content = rulesetToClashStr(yamlnode, ruleset_content_array, ext.overwrite_original_rules,
+    std::string output_content = rulesetToClashStr(yamlnode, ruleset_content_array, overwrite_rules,
                                                    ext.clash_new_field_name);
     std::string yamlnode_str = YAML::Dump(yamlnode);
     output_content.insert(0, yamlnode_str);

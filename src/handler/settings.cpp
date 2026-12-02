@@ -375,6 +375,7 @@ void readYAMLConf(YAML::Node &node)
         section["filter_deprecated_nodes"] >> global.filterDeprecated;
         section["append_sub_userinfo"] >> global.appendUserinfo;
         section["clash_use_new_field_name"] >> global.clashUseNewField;
+        section["clash_node_direct"] >> global.clashNodeDirect;
         section["clash_proxies_style"] >> global.clashProxiesStyle;
         section["singbox_add_clash_modes"] >> global.singBoxAddClashModes;
     }
@@ -636,6 +637,7 @@ void readTOMLConf(toml::value &root)
                   "filter_deprecated_nodes", global.filterDeprecated,
                   "append_sub_userinfo", global.appendUserinfo,
                   "clash_use_new_field_name", global.clashUseNewField,
+                  "clash_node_direct", global.clashNodeDirect,
                   "clash_proxies_style", global.clashProxiesStyle,
                   "singbox_add_clash_modes", global.singBoxAddClashModes
     );
@@ -881,6 +883,7 @@ void readConf()
         ini.get_bool_if_exist("filter_deprecated_nodes", global.filterDeprecated);
         ini.get_bool_if_exist("append_sub_userinfo", global.appendUserinfo);
         ini.get_bool_if_exist("clash_use_new_field_name", global.clashUseNewField);
+        ini.get_bool_if_exist("clash_node_direct", global.clashNodeDirect);
         ini.get_if_exist("clash_proxies_style", global.clashProxiesStyle);
         ini.get_bool_if_exist("singbox_add_clash_modes", global.singBoxAddClashModes);
         if(ini.item_prefix_exist("rename_node"))

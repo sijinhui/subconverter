@@ -340,6 +340,7 @@ http://127.0.0.1:25500/sub?target=%TARGET%&url=%URL%&emoji=%EMOJI%····
 | classic       |  可选 | true / false              | 用于设置是否生成 Clash classical rule-provider                                                                                                                                                                      |
 | tls13         |  可选 | true / false              | 用于设置是否为节点增加tls1.3开启参数                                                                                                                                                                                       |
 | new_name      |  可选 | true / false              | 如果设置为 true，则将启用 Clash 的新组名称 (proxies, proxy-groups, rules)                                                                                                                                                  |
+| clash_node_direct | 可选 | true / false | 默认开启。生成 Clash 规则配置时，把已导出节点的 IP 或精确域名直连规则置顶。可用 `clash_node_direct=false` 单独关闭，也可在服务端 `[node_pref]` 中设置默认值。 |
 
 举个例子：
 

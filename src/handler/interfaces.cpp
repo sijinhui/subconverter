@@ -443,6 +443,7 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS) {
         ext.sort_script = global.sortScript;
     ext.filter_deprecated = argFilterDeprecated.get(global.filterDeprecated);
     ext.clash_new_field_name = argClashNewField.get(global.clashUseNewField);
+    ext.clash_node_direct = tribool(getUrlArg(argument, "clash_node_direct")).get(global.clashNodeDirect);
     ext.clash_script = argGenClashScript.get();
     ext.clash_classical_ruleset = argGenClassicalRuleProvider.get();
     if (!argExpandRulesets)
@@ -1092,6 +1093,9 @@ std::string surgeConfToClash(RESPONSE_CALLBACK_ARGS) {
     eraseElements(dummy_str_array);
     ini.get_all("Rule", "{NONAME}", dummy_str_array);
     YAML::Node rule;
+    if (global.clashNodeDirect)
+        for (const auto &entry : clashNodeDirectRules(clash[global.clashUseNewField ? "proxies" : "Proxy"]))
+            rule.push_back(entry);
     string_array strArray;
     std::string strLine;
     std::stringstream ss;

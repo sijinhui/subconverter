@@ -28,6 +28,7 @@ struct extra_settings
     bool sort_flag = false;
     bool filter_deprecated = false;
     bool clash_new_field_name = false;
+    bool clash_node_direct = true;
     bool clash_script = false;
     std::string surge_ssr_path;
     std::string managed_config_prefix;
